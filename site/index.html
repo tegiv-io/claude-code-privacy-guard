@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Privacy Guard — Stop AI Tools Leaking Your Secrets | Tegiv</title>
+<meta name="description" content="A Claude Code plugin that intercepts credentials, API keys, and customer data before they leave the developer's machine. Zero infrastructure. Active in 2 minutes.">
+<meta name="keywords" content="claude code plugin, AI DLP, data loss prevention, API key leak prevention, secrets scanning, developer security, AI security tool">
+<meta name="author" content="Tegiv Technologies">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#07090a">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tegiv-io.github.io/claude-code-privacy-guard/">
+<meta property="og:title" content="Claude Privacy Guard — Stop AI Tools Leaking Your Secrets">
+<meta property="og:description" content="A Claude Code plugin that intercepts credentials, API keys, and customer data before they leave the developer's machine. Zero infrastructure. Active in 2 minutes.">
+<meta property="og:image" content="https://tegiv-io.github.io/claude-code-privacy-guard/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Claude Privacy Guard — Your AI tools see everything. Now you're in control.">
+<meta property="og:site_name" content="Tegiv">
+<meta property="og:locale" content="en_US">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Claude Privacy Guard — Stop AI Tools Leaking Your Secrets">
+<meta name="twitter:description" content="Intercepts credentials & PII before they leave the developer's machine. Zero infra. Active in 2 minutes.">
+<meta name="twitter:image" content="https://tegiv-io.github.io/claude-code-privacy-guard/assets/og.png">
+
+<link rel="canonical" href="https://tegiv-io.github.io/claude-code-privacy-guard/">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<!-- JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://tegiv.com/#org",
+      "name": "Tegiv Technologies",
+      "url": "https://tegiv.com",
+      "logo": "https://tegiv-io.github.io/claude-code-privacy-guard/assets/logo.png"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Claude Privacy Guard",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "macOS, Linux, Windows",
+      "description": "A Claude Code plugin that intercepts credentials, API keys, and customer data before they leave the developer's machine.",
+      "url": "https://tegiv-io.github.io/claude-code-privacy-guard/",
+      "version": "1.0.3",
+      "license": "https://opensource.org/licenses/MIT",
+      "author": { "@id": "https://tegiv.com/#org" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "featureList": ["190+ secret detection patterns", "PII scanning", "4-channel interception", "Zero telemetry", "Local-only scanning", "Block / redact / warn modes"]
+    }
+  ]
+}
+</script>
+
+<style>
+/* ── Reset & tokens ──────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+:root {
+  --bg:        #07090a;
+  --surface:   #0d1215;
+  --surface-2: #131a1f;
+  --line:      #1c2529;
+  --line-2:    #263036;
+  --text:      #e2ede6;
+  --muted:     #7a9183;
+  --green:     #34d87e;
+  --green-dim: #1a6b3e;
+  --green-glow:rgba(52,216,126,.12);
+  --red:       #f26c6c;
+  --amber:     #f5be5b;
+  --violet:    #9d7cf4;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+  --radius: 12px;
+  --radius-lg: 20px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--sans);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+a { color: inherit; text-decoration: none; }
+code, pre { font-family: var(--mono); }
+img { display: block; max-width: 100%; }
+
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+/* ── Utilities ───────────────────────────────────────────────────────────── */
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 20px;
+}
+.label::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 1px;
+  background: var(--green);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--green-dim);
+  background: rgba(52,216,126,.07);
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.code-block {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  font-size: 13px;
+  line-height: 1.75;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* ── Nav ─────────────────────────────────────────────────────────────────── */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid var(--line);
+  background: rgba(7,9,10,.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+nav .inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 58px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.brand img { height: 24px; width: auto; }
+
+nav ul {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+nav ul li a {
+  display: block;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--muted);
+  transition: color .15s, background .15s;
+}
+nav ul li a:hover { color: var(--text); background: var(--surface); }
+
+.nav-cta {
+  padding: 7px 16px !important;
+  border: 1px solid var(--line) !important;
+  color: var(--text) !important;
+  background: var(--surface) !important;
+  font-weight: 500;
+}
+.nav-cta:hover { border-color: var(--green-dim) !important; color: var(--green) !important; }
+
+/* ── Hero ────────────────────────────────────────────────────────────────── */
+.hero {
+  padding: 100px 0 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-glow {
+  position: absolute;
+  top: -120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 900px;
+  height: 600px;
+  background: radial-gradient(ellipse at center, rgba(52,216,126,.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-inner {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  min-width: 0;
+}
+.hero-inner > * { min-width: 0; }
+
+.hero-badge { margin-bottom: 28px; }
+
+.hero h1 {
+  font-size: clamp(36px, 5vw, 60px);
+  font-weight: 800;
+  margin-bottom: 24px;
+}
+
+.hero h1 em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--green) 0%, #2ab86b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero .lede {
+  font-size: 18px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 36px;
+  max-width: 500px;
+}
+
+/* Install bar */
+.install-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  padding: 11px 14px;
+  margin-bottom: 14px;
+}
+.install-bar .prompt { color: var(--green); font-family: var(--mono); font-size: 13px; user-select: none; }
+#cmd { font-family: var(--mono); font-size: 13px; color: var(--text); flex: 1; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+#cmd::-webkit-scrollbar { display: none; }
+#copy-btn {
+  flex-shrink: 0;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 11px;
+  transition: color .15s, border-color .15s;
+}
+#copy-btn:hover { color: var(--text); border-color: var(--green-dim); }
+
+.hero .sub { font-size: 13px; color: var(--muted); }
+.hero .sub a { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Terminal */
+.term {
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(52,216,126,.1), 0 40px 100px -40px rgba(0,0,0,.8);
+}
+.term-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.term-bar .dot { width: 10px; height: 10px; border-radius: 50%; }
+.term-bar .title {
+  flex: 1;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: -68px;
+}
+.term pre {
+  margin: 0;
+  padding: 24px;
+  font-size: 12.5px;
+  line-height: 1.8;
+  overflow-x: auto;
+  white-space: pre;
+}
+.t-dim { color: var(--muted); }
+.t-red { color: var(--red); }
+.t-grn { color: var(--green); font-weight: 500; }
+.t-amb { color: var(--amber); }
+.t-vio { color: var(--violet); }
+
+/* ── Stats bar ───────────────────────────────────────────────────────────── */
+.stats-bar {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.stats-bar .wrap {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.stat {
+  padding: 32px 28px;
+  border-right: 1px solid var(--line);
+}
+.stat:last-child { border-right: 0; }
+.stat .num {
+  display: block;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--green);
+  margin-bottom: 10px;
+}
+.stat .desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* ── Story section ───────────────────────────────────────────────────────── */
+.section { padding: 96px 0; border-top: 1px solid var(--line); }
+
+.section-head {
+  text-align: center;
+  margin-bottom: 64px;
+}
+.section-head h2 {
+  font-size: clamp(28px, 3.5vw, 44px);
+  margin-bottom: 16px;
+}
+.section-head p {
+  font-size: 17px;
+  color: var(--muted);
+  max-width: 580px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+.story-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.story-card {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  padding: 36px;
+  position: relative;
+  overflow: hidden;
+}
+.story-card.bad { border-color: rgba(242,108,108,.2); background: rgba(242,108,108,.03); }
+.story-card.good { border-color: rgba(52,216,126,.25); background: rgba(52,216,126,.04); }
+
+.story-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.story-card.bad::before { background: linear-gradient(90deg, var(--red), transparent); }
+.story-card.good::before { background: linear-gradient(90deg, var(--green), transparent); }
+
+.story-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.story-card.bad .story-label { color: var(--red); }
+.story-card.good .story-label { color: var(--green); }
+
+.story-card p {
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.75;
+  margin-bottom: 16px;
+}
+.story-card p:first-of-type { color: var(--text); }
+
+.story-timeline {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+}
+.story-day {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+}
+.story-day .day {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  min-width: 36px;
+  padding-top: 2px;
+}
+.story-card.bad .day { color: var(--red); }
+.story-card.good .day { color: var(--green); }
+.story-day .event { color: var(--muted); }
+
+.story-block {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  margin: 20px 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* ── Channels ────────────────────────────────────────────────────────────── */
+.channels-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.channel-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  transition: border-color .2s, transform .2s;
+}
+.channel-card:hover { border-color: var(--green-dim); transform: translateY(-2px); }
+
+.channel-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--green-dim);
+  letter-spacing: .06em;
+  margin-bottom: 16px;
+  counter-increment: c;
+}
+.channel-card h3 { font-size: 17px; font-weight: 600; margin-bottom: 10px; }
+.channel-card p { font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+/* ── Detection ───────────────────────────────────────────────────────────── */
+.detect-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.detect-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+}
+.detect-card h3 {
+  font-size: 19px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.detect-card h3 .badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(52,216,126,.1);
+  color: var(--green);
+  font-weight: 400;
+  letter-spacing: .05em;
+}
+.detect-list { list-style: none; }
+.detect-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.detect-list li:last-child { border-bottom: 0; }
+.detect-list li::before {
+  content: '✓';
+  color: var(--green);
+  font-size: 12px;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+.detect-list b { color: var(--text); font-weight: 500; }
+.detect-list span { color: var(--muted); }
+
+.detect-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.detect-opt:last-of-type { border-bottom: 0; }
+.detect-opt::before { content: '○'; color: var(--muted); font-size: 12px; margin-top: 1px; flex-shrink: 0; }
+
+.detect-note {
+  margin-top: 20px;
+  padding: 14px 16px;
+  background: var(--surface-2);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.rules-cta {
+  margin-top: 32px;
+  padding: 24px 28px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(52,216,126,.2);
+  background: rgba(52,216,126,.05);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.rules-cta-text h4 { font-size: 16px; margin-bottom: 4px; }
+.rules-cta-text p { font-size: 14px; color: var(--muted); }
+.rules-cta-cmd {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text);
+}
+.rules-cta-cmd .dollar { color: var(--green); user-select: none; }
+
+/* ── Modes ───────────────────────────────────────────────────────────────── */
+.modes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.mode-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 32px 28px;
+  position: relative;
+  transition: border-color .2s;
+}
+.mode-card:hover { border-color: var(--line-2); }
+.mode-card.featured { border-color: rgba(52,216,126,.3); }
+.mode-badge {
+  position: absolute;
+  top: -11px;
+  left: 24px;
+  background: var(--green);
+  color: var(--bg);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.mode-code { font-family: var(--mono); font-size: 13px; color: var(--green); margin-bottom: 10px; }
+.mode-title { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+.mode-desc { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 16px; }
+.mode-when {
+  padding: 11px 14px;
+  background: var(--surface-2);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.mode-when strong { color: var(--text); font-weight: 500; display: block; margin-bottom: 2px; }
+
+/* ── Config ──────────────────────────────────────────────────────────────── */
+.config-split {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 56px;
+  align-items: start;
+}
+.config-split > * { min-width: 0; }
+.config-intro { color: var(--muted); font-size: 16px; line-height: 1.7; margin-bottom: 24px; margin-top: 16px; }
+
+/* ── Guarantees ──────────────────────────────────────────────────────────── */
+.guarantees-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.guarantee {
+  display: flex;
+  gap: 18px;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  transition: border-color .2s;
+}
+.guarantee:hover { border-color: var(--line-2); }
+.guarantee-icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgba(52,216,126,.08);
+  border: 1px solid rgba(52,216,126,.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green);
+  font-size: 18px;
+}
+.guarantee h3 { font-size: 16px; margin-bottom: 6px; }
+.guarantee p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+/* ── Install ─────────────────────────────────────────────────────────────── */
+.steps-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  align-items: start;
+}
+.steps-split > * { min-width: 0; }
+.steps-intro { color: var(--muted); font-size: 16px; line-height: 1.7; margin-top: 16px; }
+
+.steps { list-style: none; display: grid; gap: 20px; }
+.step {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 16px;
+}
+.step-num {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--green);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.step-body p { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+.step-body p strong { color: var(--text); }
+
+/* ── CTA ─────────────────────────────────────────────────────────────────── */
+.cta-section {
+  padding: 96px 0;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cta-glow {
+  position: absolute;
+  bottom: -100px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 700px;
+  height: 400px;
+  background: radial-gradient(ellipse at center, rgba(52,216,126,.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.cta-section h2 {
+  font-size: clamp(28px, 4vw, 48px);
+  max-width: 700px;
+  margin: 0 auto 20px;
+}
+.cta-section p {
+  font-size: 17px;
+  color: var(--muted);
+  max-width: 520px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+}
+.cta-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  background: var(--green);
+  color: var(--bg);
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: var(--radius);
+  transition: opacity .15s, transform .15s;
+}
+.btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 24px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  font-size: 15px;
+  color: var(--muted);
+  background: var(--surface);
+  transition: color .15s, border-color .15s;
+}
+.btn-secondary:hover { color: var(--text); border-color: var(--green-dim); }
+
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+footer {
+  border-top: 1px solid var(--line);
+  padding: 32px 0 48px;
+}
+footer .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.footer-left { font-size: 13px; color: var(--muted); }
+.footer-links { display: flex; align-items: center; gap: 4px; }
+.footer-links a {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 5px 10px;
+  border-radius: 6px;
+  transition: color .15s, background .15s;
+}
+.footer-links a:hover { color: var(--text); background: var(--surface); }
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 1000px) {
+  .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+  .channels-grid { grid-template-columns: 1fr 1fr; }
+  .config-split, .steps-split { grid-template-columns: 1fr; gap: 32px; }
+}
+
+@media (max-width: 720px) {
+  .hero { padding: 60px 0 48px; }
+  .section { padding: 64px 0; }
+  .story-grid { grid-template-columns: 1fr; }
+  .channels-grid { grid-template-columns: 1fr; }
+  .detect-grid { grid-template-columns: 1fr; }
+  .modes-grid { grid-template-columns: 1fr; }
+  .guarantees-grid { grid-template-columns: 1fr; }
+  .stats-bar .wrap { grid-template-columns: 1fr 1fr; }
+  .stat:nth-child(2) { border-right: 0; }
+  .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  nav ul li:not(:last-child) { display: none; }
+  .section-head { margin-bottom: 40px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Nav ─────────────────────────────────────────────────────────────── -->
+<nav>
+  <div class="wrap inner">
+    <a class="brand" href="#">
+      <img src="assets/logo.png" alt="Privacy Guard logo">
+      Privacy Guard
+    </a>
+    <ul>
+      <li><a href="#paths">How it works</a></li>
+      <li><a href="#detection">Detection</a></li>
+      <li><a href="#config">Config</a></li>
+      <li><a href="#install">Install</a></li>
+      <li><a class="nav-cta" href="https://github.com/tegiv-io/claude-code-privacy-guard" target="_blank" rel="noopener">GitHub ↗</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ── Hero ────────────────────────────────────────────────────────────── -->
+<header class="hero">
+  <div class="hero-glow"></div>
+  <div class="wrap">
+    <div class="hero-inner">
+
+      <div>
+        <div class="hero-badge">
+          <span class="chip">
+            <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><circle cx="4" cy="4" r="4" fill="#34d87e"/></svg>
+            Claude Code Plugin &nbsp;·&nbsp; v1.0.3 &nbsp;·&nbsp; MIT &nbsp;·&nbsp; Zero telemetry
+          </span>
+        </div>
+
+        <h1>Your AI coding tool sees <em>everything.</em><br>Now you're in control.</h1>
+
+        <p class="lede">Privacy Guard intercepts credentials, API keys, and customer data before they leave the developer's machine — silently, automatically, and with zero infrastructure changes.</p>
+
+        <div class="install-bar">
+          <span class="prompt">&gt;</span>
+          <code id="cmd">/plugin marketplace add tegiv-io/claude-code-privacy-guard</code>
+          <button id="copy-btn" type="button">Copy</button>
+        </div>
+
+        <p class="sub">
+          Then <code>/plugin install claude-code-privacy-guard</code> and restart.
+          <a href="#install">Full steps →</a>
+        </p>
+      </div>
+
+      <div class="term" aria-label="Example blocked request terminal output">
+        <div class="term-bar">
+          <span class="dot" style="background:#f26c6c"></span>
+          <span class="dot" style="background:#f5be5b"></span>
+          <span class="dot" style="background:#34d87e"></span>
+          <span class="title">Claude Code — blocked request</span>
+        </div>
+<pre><span class="t-dim">you</span>  Why is my Stripe webhook failing?
+     Here's my config:
+
+<span class="t-dim">     STRIPE_SECRET_KEY=sk_live_51Ht...</span>
+<span class="t-dim">     AWS_ACCESS_KEY_ID=AKIA...</span>
+<span class="t-dim">     DATABASE_URL=postgres://admin:p4ss...</span>
+
+<span class="t-grn">🛡 Blocked</span> — 3 sensitive items detected
+
+  <span class="t-amb">STRIPE_SECRET_KEY</span>  <span class="t-dim">stripe-secret-key</span>
+  <span class="t-amb">AWS_ACCESS_KEY_ID</span>  <span class="t-dim">aws-access-key</span>
+  <span class="t-amb">DATABASE_URL</span>       <span class="t-dim">generic-credential</span>
+
+<span class="t-dim">Remove sensitive values before proceeding.</span></pre>
+      </div>
+
+    </div>
+  </div>
+</header>
+
+<!-- ── Stats ────────────────────────────────────────────────────────────── -->
+<div class="stats-bar">
+  <div class="wrap">
+    <div class="stat">
+      <span class="num">190+</span>
+      <span class="desc">credential &amp; secret detection patterns across every major provider</span>
+    </div>
+    <div class="stat">
+      <span class="num">&lt;20ms</span>
+      <span class="desc">per-check overhead — zero perceptible impact on productivity</span>
+    </div>
+    <div class="stat">
+      <span class="num">0 bytes</span>
+      <span class="desc">transmitted to external servers — fully on-device, no cloud dependency</span>
+    </div>
+    <div class="stat">
+      <span class="num">2 min</span>
+      <span class="desc">to protect every developer using Claude Code, no IT ticket required</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Story ────────────────────────────────────────────────────────────── -->
+<section class="section" id="story">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="label">Why it matters</div>
+      <h2>The same Tuesday morning.<br>Two very different Fridays.</h2>
+    </div>
+
+    <div class="story-grid">
+
+      <div class="story-card bad">
+        <div class="story-label">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="6" fill="#f26c6c" fill-opacity=".3"/><circle cx="6" cy="6" r="3" fill="#f26c6c"/></svg>
+          Without Privacy Guard
+        </div>
+        <p><strong>Tuesday, 9:14am.</strong> Alex is debugging a Stripe webhook. He opens Claude Code and types: <em>"Here's my config"</em> — and pastes his <code>.env</code> file. The request leaves his machine in milliseconds.</p>
+        <p>His Stripe secret key, AWS credentials, and database password are now in an external AI model's context window. Alex doesn't know. His team doesn't know. The monitoring dashboard shows nothing.</p>
+        <div class="story-timeline">
+          <div class="story-day"><span class="day">Wed</span><span class="event">Your AWS bill has a $12,000 anomaly.</span></div>
+          <div class="story-day"><span class="day">Thu</span><span class="event">Your security team is on a bridge call.</span></div>
+          <div class="story-day"><span class="day">Fri</span><span class="event">You are notifying customers of a potential data exposure.</span></div>
+        </div>
+        <p style="margin-top:20px;padding-top:20px;border-top:1px solid rgba(242,108,108,.15);font-size:13px;color:var(--muted)">Root cause: a developer doing his job, using a tool you gave him.</p>
+      </div>
+
+      <div class="story-card good">
+        <div class="story-label">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="6" fill="#34d87e" fill-opacity=".3"/><circle cx="6" cy="6" r="3" fill="#34d87e"/></svg>
+          With Privacy Guard
+        </div>
+        <p><strong>Tuesday, 9:14am.</strong> Alex types the same message. Privacy Guard intercepts the request before it leaves the machine. He sees:</p>
+        <div class="story-block">
+<span class="t-grn">🛡 Blocked</span> — 3 sensitive items detected
+  <span class="t-amb">STRIPE_SECRET</span>   <span class="t-dim">stripe-secret-key</span>
+  <span class="t-amb">AWS_ACCESS_KEY</span>  <span class="t-dim">aws-access-key</span>
+  <span class="t-amb">DATABASE_URL</span>    <span class="t-dim">generic-credential</span>
+
+<span class="t-dim">Remove sensitive values before proceeding.</span></div>
+        <p>He pastes the config without credentials. The issue is debugged in 20 minutes. The fix ships at noon.</p>
+        <div class="story-timeline">
+          <div class="story-day"><span class="day">Wed</span><span class="event">Your AWS bill is normal.</span></div>
+          <div class="story-day"><span class="day">Thu</span><span class="event">Your security team is not on a call.</span></div>
+          <div class="story-day"><span class="day">Fri</span><span class="event">Your customers don't know. Because nothing happened.</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Channels ──────────────────────────────────────────────────────────── -->
+<section class="section" id="paths">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="label">Risk coverage</div>
+      <h2>Every channel a secret can leak through.<br>Every one closed.</h2>
+      <p>AI coding agents read files, run commands, and process output without human approval. Privacy Guard monitors all four exposure channels, including fully automated sessions where no human would ever see a prompt.</p>
+    </div>
+
+    <div class="channels-grid" style="counter-reset: c">
+      <div class="channel-card">
+        <div class="channel-num">01</div>
+        <h3>Prompts</h3>
+        <p>Every message is scanned before it reaches the AI. Credentials typed into a prompt — API keys, passwords, connection strings — are blocked at the source.</p>
+      </div>
+      <div class="channel-card">
+        <div class="channel-num">02</div>
+        <h3>File reads</h3>
+        <p>When Claude reads a file from disk, its contents are scanned for secrets before being forwarded. Sensitive files are denied, not just warned about.</p>
+      </div>
+      <div class="channel-card">
+        <div class="channel-num">03</div>
+        <h3>Tool calls</h3>
+        <p>Tool outputs are scanned before they reach the model context. The same 190+ signatures apply whether the data arrived from a prompt or a tool result.</p>
+      </div>
+      <div class="channel-card">
+        <div class="channel-num">04</div>
+        <h3>Shell output</h3>
+        <p>Covers fully autonomous agentic sessions where no human approval prompt would ever appear — the highest-risk mode, now covered.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Detection ─────────────────────────────────────────────────────────── -->
+<section class="section" id="detection">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="label">What's protected</div>
+      <h2>Every credential your business depends on.<br>Active from first install.</h2>
+    </div>
+
+    <div class="detect-grid">
+      <div class="detect-card">
+        <h3>Secrets &amp; credentials <span class="badge">190+ patterns · on by default</span></h3>
+        <ul class="detect-list">
+          <li><b>AI providers</b> <span>OpenAI, Anthropic, Google AI, Groq, Cohere, Hugging Face</span></li>
+          <li><b>Cloud</b> <span>AWS, GCP service accounts, Azure client secrets, DigitalOcean</span></li>
+          <li><b>Payments</b> <span>Stripe, PayPal, Square, Braintree</span></li>
+          <li><b>Source hosts</b> <span>GitHub, GitLab, Bitbucket, Azure DevOps tokens</span></li>
+          <li><b>Messaging &amp; email</b> <span>Slack, Twilio, SendGrid, Mailgun</span></li>
+          <li><b>Databases</b> <span>Postgres, MySQL, MongoDB, Redis, AMQP connection strings</span></li>
+          <li><b>Cryptographic keys</b> <span>SSH PEM, PGP private keys, X.509 certs, JWT, Bearer tokens</span></li>
+          <li><b>.env assignments</b> <span>Any <code>KEY=value</code> pattern matching a known secret format</span></li>
+        </ul>
+      </div>
+      <div class="detect-card">
+        <h3>Personal data <span class="badge">opt-in via config</span></h3>
+        <ul class="detect-list">
+          <li><b>Email addresses</b> <span>On by default. Documentation domains, git remotes, and asset filenames are excluded automatically.</span></li>
+        </ul>
+        <div class="detect-opt"><b>Credit cards</b> &nbsp;<span style="color:var(--muted)">Luhn checksum + real issuer prefix + matching length.</span></div>
+        <div class="detect-opt"><b>US SSNs</b> &nbsp;<span style="color:var(--muted)">Dashed format, invalid area/group/serial numbers rejected.</span></div>
+        <div class="detect-opt"><b>Phone numbers</b> &nbsp;<span style="color:var(--muted)">E.164 and US formats checked against numbering rules.</span></div>
+        <div class="detect-note">Every opt-in detector uses validated logic, not just pattern-matching, so order IDs and test data don't trigger false positives.</div>
+
+        <div class="detect-card" style="margin-top:20px;padding:20px;background:var(--surface-2)">
+          <p style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:10px">~/.privacy-guard.json</p>
+<pre style="font-size:12px;line-height:1.75;color:var(--text)">{
+  <span class="t-grn">"piiProfile"</span>: {
+    <span class="t-grn">"creditCard"</span>: <span class="t-amb">true</span>,
+    <span class="t-grn">"ssn"</span>:        <span class="t-amb">true</span>,
+    <span class="t-grn">"phone"</span>:      <span class="t-amb">false</span>
+  }
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="rules-cta">
+      <div class="rules-cta-text">
+        <h4>Visual rules editor</h4>
+        <p>Toggle any of the 190+ rules, manage per-domain allowlists, and configure PII detection — no config file editing required.</p>
+      </div>
+      <div class="rules-cta-cmd">
+        <span class="dollar">$</span>
+        npx claude-code-privacy-guard rules
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Modes ─────────────────────────────────────────────────────────────── -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="label">Enforcement policy</div>
+      <h2>From audit to enforcement — your call.</h2>
+      <p>Set <code style="font-size:14px">"mode"</code> in <code style="font-size:14px">.privacy-guard.json</code>. Switch at any time, per project or globally across all projects.</p>
+    </div>
+
+    <div class="modes-grid">
+      <div class="mode-card">
+        <div class="mode-code">"mode": "block"</div>
+        <div class="mode-title">Zero tolerance</div>
+        <div class="mode-desc">The request is cancelled. The developer sees exactly what was detected and removes it before retrying. The only mode that provides a hard compliance guarantee.</div>
+        <div class="mode-when"><strong>Best for</strong>Regulated industries, financial services, any team with production credentials in the codebase.</div>
+      </div>
+      <div class="mode-card featured">
+        <div class="mode-badge">Recommended</div>
+        <div class="mode-code">"mode": "redact"</div>
+        <div class="mode-title">Block &amp; sanitise</div>
+        <div class="mode-desc">The request is blocked and a sanitised copy is offered for immediate resubmission — secrets replaced by clearly labelled placeholders. No productivity loss.</div>
+        <div class="mode-when"><strong>Best for</strong>Teams that need protection without friction. Developers can proceed immediately with the clean version.</div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-code">"mode": "warn"</div>
+        <div class="mode-title">Audit mode</div>
+        <div class="mode-desc">All exposures are detected and logged without interrupting workflows. Understand what your team is sending before turning on enforcement.</div>
+        <div class="mode-when"><strong>Best for</strong>Rollout phase — baseline your posture before moving to block or redact.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Config ────────────────────────────────────────────────────────────── -->
+<section class="section" id="config">
+  <div class="wrap">
+    <div class="config-split">
+      <div>
+        <div class="label">Configuration</div>
+        <h2 style="font-size:clamp(26px,3vw,38px)">Policy-driven. Auditable.<br>Fully under your control.</h2>
+        <p class="config-intro">Drop a <code>.privacy-guard.json</code> in your project root for per-repository policy, or use <code>~/.privacy-guard.json</code> as a global default across every project. Toggle protections, manage allowlists, and tune detection through a local web interface — no cloud portal, no vendor dependency.</p>
+        <div class="rules-cta-cmd" style="display:inline-flex">
+          <span class="dollar">$</span>
+          npx claude-code-privacy-guard rules
+        </div>
+      </div>
+      <div>
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden">
+          <div style="display:flex;align-items:center;gap:8px;padding:11px 16px;border-bottom:1px solid var(--line);background:var(--surface-2)">
+            <span style="width:9px;height:9px;border-radius:50%;background:var(--red);opacity:.7"></span>
+            <span style="width:9px;height:9px;border-radius:50%;background:var(--amber);opacity:.7"></span>
+            <span style="width:9px;height:9px;border-radius:50%;background:var(--green);opacity:.7"></span>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:8px">.privacy-guard.json</span>
+          </div>
+<pre style="margin:0;padding:22px 24px;font-size:13px;line-height:1.8;overflow-x:auto">{
+  <span class="t-grn">"mode"</span>: <span class="t-amb">"block"</span>,
+  <span class="t-grn">"allowedDomains"</span>: [<span class="t-amb">"acme-corp.io"</span>],
+  <span class="t-grn">"disabledRules"</span>: [],
+  <span class="t-grn">"piiProfile"</span>: {
+    <span class="t-grn">"creditCard"</span>: <span class="t-amb">true</span>,
+    <span class="t-grn">"ssn"</span>:        <span class="t-amb">true</span>,
+    <span class="t-grn">"phone"</span>:      <span class="t-amb">false</span>
+  },
+  <span class="t-grn">"toolGuard"</span>: {
+    <span class="t-grn">"preToolUse"</span>:    <span class="t-amb">"ask"</span>,
+    <span class="t-grn">"postToolUse"</span>:   <span class="t-amb">"warn"</span>,
+    <span class="t-grn">"sensitivePaths"</span>: [<span class="t-amb">"secrets/**"</span>],
+    <span class="t-grn">"allowedPaths"</span>:   [<span class="t-amb">".env.test"</span>]
+  }
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Guarantees ─────────────────────────────────────────────────────────── -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="label">Security guarantees</div>
+      <h2>A security tool that doesn't become<br>your next risk.</h2>
+    </div>
+
+    <div class="guarantees-grid">
+      <div class="guarantee">
+        <div class="guarantee-icon">⚙</div>
+        <div>
+          <h3>Fully on-device</h3>
+          <p>All scanning runs locally inside the Claude Code process. Nothing is sent to a Privacy Guard server — there is no Privacy Guard server.</p>
+        </div>
+      </div>
+      <div class="guarantee">
+        <div class="guarantee-icon">🌐</div>
+        <div>
+          <h3>Zero network calls</h3>
+          <p>No telemetry, no analytics, no licence checks. The tool makes exactly zero outbound connections of its own.</p>
+        </div>
+      </div>
+      <div class="guarantee">
+        <div class="guarantee-icon">🔒</div>
+        <div>
+          <h3>No data stored</h3>
+          <p>Detected secrets are never logged to disk. The match is surfaced to the developer and immediately discarded.</p>
+        </div>
+      </div>
+      <div class="guarantee">
+        <div class="guarantee-icon">⑂</div>
+        <div>
+          <h3>Open source · MIT</h3>
+          <p>Every detection rule and every line of interception logic is public. Audit it, fork it, extend it. No trust required.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Install ────────────────────────────────────────────────────────────── -->
+<section class="section" id="install">
+  <div class="wrap">
+    <div class="steps-split">
+      <div>
+        <div class="label">Get started</div>
+        <h2 style="font-size:clamp(26px,3vw,38px)">Active in 2 minutes.<br>No infrastructure.</h2>
+        <p class="steps-intro">No IT ticket. No environment variables. No dashboard to log into. Two slash commands inside Claude Code and a restart — and every session from that point forward is protected.</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <div class="step-num">01</div>
+          <div class="step-body">
+            <p><strong>Add the marketplace and install</strong></p>
+            <pre class="code-block">/plugin marketplace add tegiv-io/claude-code-privacy-guard
+/plugin install claude-code-privacy-guard</pre>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step-num">02</div>
+          <div class="step-body">
+            <p><strong>Restart Claude Code.</strong> Plugin hooks register at startup. To update later:</p>
+            <pre class="code-block">/plugin marketplace update tegiv-io-plugins</pre>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step-num">03</div>
+          <div class="step-body">
+            <p><strong>No plugin system?</strong> Run the rules editor directly from npm — no install required.</p>
+            <pre class="code-block">npx claude-code-privacy-guard rules</pre>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ───────────────────────────────────────────────────────────────── -->
+<section class="cta-section">
+  <div class="cta-glow"></div>
+  <div class="wrap">
+    <div class="label" style="justify-content:center">Free · Open source · MIT</div>
+    <h2>The breach that didn't happen<br>is the one that saves the company.</h2>
+    <p>Your developers are using AI tools right now. Privacy Guard makes sure they're not accidentally handing over the keys to your infrastructure.</p>
+    <div class="cta-buttons">
+      <a href="#install" class="btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Install now — it's free
+      </a>
+      <a href="https://github.com/tegiv-io/claude-code-privacy-guard" target="_blank" rel="noopener" class="btn-secondary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        View on GitHub · MIT
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ─────────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="wrap">
+    <div class="footer-left">
+      MIT licensed · Built by <a href="https://tegiv.com" style="color:var(--green)">Tegiv</a> · Zero telemetry · Your data never leaves your machine.
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/tegiv-io/claude-code-privacy-guard" target="_blank" rel="noopener">Source</a>
+      <a href="https://github.com/tegiv-io/claude-code-privacy-guard/releases" target="_blank" rel="noopener">Releases</a>
+      <a href="https://www.npmjs.com/package/claude-code-privacy-guard" target="_blank" rel="noopener">npm</a>
+      <a href="https://github.com/tegiv-io/claude-code-privacy-guard/issues" target="_blank" rel="noopener">Issues</a>
+      <a href="https://github.com/tegiv-io/claude-code-privacy-guard/issues/new?template=false_positive.yml" target="_blank" rel="noopener">Report false positive</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var btn = document.getElementById('copy-btn');
+  var cmd = document.getElementById('cmd');
+  if (!btn || !cmd) return;
+  btn.addEventListener('click', function () {
+    var text = cmd.textContent || cmd.innerText;
+    var reset = function () { btn.textContent = 'Copy'; };
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = 'Copied ✓';
+        setTimeout(reset, 2000);
+      }, function () {});
+    }
+  });
+})();
+</script>
+</body>
+</html>

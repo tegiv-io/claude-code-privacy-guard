@@ -1,0 +1,63 @@
+{
+  "name": "claude-code-privacy-guard",
+  "version": "1.0.3",
+  "type": "module",
+  "description": "Prevents AI coding tools from leaking your company's credentials, API keys, and customer data to external AI models. Enforces data loss prevention (DLP) across every AI interaction — silently, automatically, and entirely on-device. No infrastructure changes required.",
+  "bin": {
+    "claude-code-privacy-guard": "dist/cli/index.js"
+  },
+  "files": [
+    "dist",
+    "data",
+    "assets/logo.png"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "jest",
+    "lint": "eslint src --ext .ts",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "claude",
+    "privacy",
+    "security",
+    "dlp",
+    "data-loss-prevention",
+    "pii",
+    "secrets",
+    "enterprise",
+    "compliance",
+    "ai-safety"
+  ],
+  "author": "Tegiv",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tegiv-io/claude-code-privacy-guard.git"
+  },
+  "homepage": "https://github.com/tegiv-io/claude-code-privacy-guard#readme",
+  "bugs": {
+    "url": "https://github.com/tegiv-io/claude-code-privacy-guard/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0",
+    "safe-regex2": "^5.1.1"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.11.0",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "eslint": "^8.56.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.2",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

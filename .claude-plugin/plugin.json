@@ -1,0 +1,17 @@
+{
+  "name": "claude-code-privacy-guard",
+  "version": "1.0.3",
+  "description": "Prevents AI coding tools from leaking your company's credentials, API keys, and customer data to external AI models. Enforces data loss prevention (DLP) across every AI interaction — silently, automatically, and entirely on-device. No infrastructure changes required.",
+  "author": {
+    "name": "Tegiv"
+  },
+  "repository": "https://github.com/tegiv-io/claude-code-privacy-guard",
+  "license": "MIT",
+  "keywords": [
+    "privacy",
+    "security",
+    "pii",
+    "secrets",
+    "redaction"
+  ]
+}

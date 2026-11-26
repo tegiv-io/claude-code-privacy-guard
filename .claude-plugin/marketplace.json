@@ -1,0 +1,16 @@
+{
+  "name": "tegiv-plugins",
+  "owner": {
+    "name": "Tegiv",
+    "url": "https://github.com/tegiv-io"
+  },
+  "plugins": [
+    {
+      "name": "claude-code-privacy-guard",
+      "source": "./",
+      "description": "Prevents AI coding tools from leaking your company's credentials, API keys, and customer data to external AI models. Enforces data loss prevention (DLP) across every AI interaction — silently, automatically, and entirely on-device. No infrastructure changes required.",
+      "version": "1.0.3",
+      "repository": "https://github.com/tegiv-io/claude-code-privacy-guard"
+    }
+  ]
+}
