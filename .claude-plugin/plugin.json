@@ -13,5 +13,27 @@
     "pii",
     "secrets",
     "redaction"
+  ],
+  "commands": [
+    {
+      "name": "pg-status",
+      "description": "Show Privacy Guard status: active mode, config location, and lifetime detection counts",
+      "bash_command": "node ${CLAUDE_PLUGIN_ROOT}/dist/cli/index.js status"
+    },
+    {
+      "name": "pg-stats",
+      "description": "Show a detailed breakdown of everything Privacy Guard has caught, by rule and category",
+      "bash_command": "node ${CLAUDE_PLUGIN_ROOT}/dist/cli/index.js stats"
+    },
+    {
+      "name": "pg-rules",
+      "description": "Open the Privacy Guard rules editor in your browser to toggle rules and manage allowlists",
+      "bash_command": "node ${CLAUDE_PLUGIN_ROOT}/dist/cli/index.js rules"
+    },
+    {
+      "name": "pg-scan",
+      "description": "Scan a file for secrets or PII. Usage: /pg-scan <filepath>",
+      "bash_command": "node ${CLAUDE_PLUGIN_ROOT}/dist/cli/index.js scan"
+    }
   ]
 }
